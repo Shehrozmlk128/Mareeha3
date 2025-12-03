@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Animated Flowers for Mareeha</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; background: #1e1e2f; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="flowerCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('flowerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Flower class
+    class Flower {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.petalCount = 6 + Math.floor(Math.random() * 3); // 6-8 petals
+        this.petalRadius = 20 + Math.random() * 20;
+        this.petalColor = `hsl(${Math.random()*360}, 70%, 70%)`;
+        this.centerColor = `hsl(${Math.random()*360}, 90%, 60%)`;
+        this.growth = 0;
+      }
+
+      draw() {
+        for (let i = 0; i < this.petalCount; i++) {
+          const angle = (i / this.petalCount) * 2 * Math.PI;
+          const px = this.x + Math.cos(angle) * this.petalRadius * this.growth;
+          const py = this.y + Math.sin(angle) * this.petalRadius * this.growth;
+          ctx.fillStyle = this.petalColor;
+          ctx.beginPath();
+          ctx.ellipse(px, py, this.petalRadius / 2, this.petalRadius / 3, angle, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+        ctx.fillStyle = this.centerColor;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, (this.petalRadius / 4) * this.growth, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      update() {
+        if (this.growth < 1) this.growth += 0.01; // bloom speed
+        this.draw();
+      }
+    }
+
+    // Generate a set of flowers scattered across the canvas
+    const flowers = [];
+    const flowerCount = 30; // Adjust the number as needed
+    for (let i = 0; i < flowerCount; i++) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      flowers.push(new Flower(x, y));
+    }
+
+    // Animation loop
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw all flowers
+      flowers.forEach(flower => flower.update());
+
+      // Draw the text in the center
+      ctx.fillStyle = 'white';
+      ctx.font = '48px "Helvetica", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('To Mareeha', canvas.width / 2, canvas.height / 2);
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
